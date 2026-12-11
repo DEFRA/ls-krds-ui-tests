@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "clean": "rm -rf playwright-report && rm -rf test-results",
+    "clean": "rm -rf playwright-report/* test-results/*",
     "test": "npm run clean && playwright test",
     "format": "prettier --write '**/*.{js,md,json,config.js}'",
     "format:check": "prettier --check '**/*.{js,md,json,config.js}'",
