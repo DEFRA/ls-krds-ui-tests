@@ -7,9 +7,13 @@ runs:
       shell: bash
       run: docker compose up -d --wait --quiet-pull ls-krds-ui
 
+    - name: Build test runner
+      shell: bash
+      run: docker compose build --quiet tests
+
     - name: Run Playwright journey tests
       shell: bash
-      run: docker compose run --rm --build tests
+      run: docker compose run --rm --no-build tests
 
     - name: Tear down Docker Compose stack
       if: always()
