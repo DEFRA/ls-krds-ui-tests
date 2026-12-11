@@ -1,7 +1,10 @@
 #!/bin/sh
 
 echo "run_id: $RUN_ID"
+echo "ENVIRONMENT: '$ENVIRONMENT'"
+echo "BASE_URL: '$BASE_URL'"
 npm test
+test_exit_code=$?
 
 npm run report:publish
 publish_exit_code=$?
@@ -11,11 +14,12 @@ if [ $publish_exit_code -ne 0 ]; then
   exit $publish_exit_code
 fi
 
-# At the end of the test run, if the suite has failed we write a file called 'FAILED'
-if [ -f FAILED ]; then
+if [ $test_exit_code -ne 0 ]; then
   echo "test suite failed"
-  cat ./FAILED
-  exit 1
+  if [ -f FAILED ]; then
+    cat ./FAILED
+  fi
+  exit $test_exit_code
 fi
 
 echo "test suite passed"
