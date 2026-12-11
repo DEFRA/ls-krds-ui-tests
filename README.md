@@ -1,6 +1,11 @@
 # ls-krds-ui-tests
 
+[![Run Journey Tests on GitHub](https://github.com/DEFRA/ls-krds-ui-tests/actions/workflows/journey-tests.yml/badge.svg)](https://github.com/DEFRA/ls-krds-ui-tests/actions/workflows/journey-tests.yml)
+[![Latest Journey Test Results](https://img.shields.io/endpoint?url=https://defra.github.io/ls-krds-ui-tests/summary.json)](https://defra.github.io/ls-krds-ui-tests/)
+
 Playwright end-to-end journey test suite for [`ls-krds-ui`](https://github.com/DEFRA/ls-krds-ui), built for Defra's Core Delivery Platform (CDP).
+
+> Click the **Latest Journey Test Results** badge above to open the latest HTML report on GitHub Pages.
 
 ## Prerequisites
 
@@ -53,7 +58,7 @@ npm test
 
 ### GitHub Actions
 
-- **[.github/workflows/journey-tests.yml](.github/workflows/journey-tests.yml)**: Runs on every push to `main` (and `workflow_dispatch` / `workflow_call`). Checks formatting and linting, then runs `./run-journey-tests` (`compose.yml`) and uploads `playwright-report` as a workflow artifact.
+- **[.github/workflows/journey-tests.yml](.github/workflows/journey-tests.yml)**: Runs on every push to `main` (and `workflow_dispatch` / `workflow_call`). Checks formatting and linting, runs the `compose.yml` Playwright stack, uploads `playwright-report`, and publishes the HTML report and `summary.json` badge to GitHub Pages.
 - **[.github/workflows/check-pull-request.yml](.github/workflows/check-pull-request.yml)**: Runs the same checks and Docker Compose suite on pull requests to `main`.
 - **[.github/workflows/publish.yml](.github/workflows/publish.yml)**: Builds `Dockerfile` and publishes the test-suite image on pushes to `main`.
 

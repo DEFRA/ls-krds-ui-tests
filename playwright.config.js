@@ -14,7 +14,8 @@ export default defineConfig({
   timeout: 60000,
   reporter: [
     ['list'],
-    ['html', { outputFolder: 'playwright-report', open: 'never' }]
+    ['html', { outputFolder: 'playwright-report', open: 'never' }],
+    ['json', { outputFile: 'playwright-report/results.json' }]
   ],
   use: {
     baseURL,
