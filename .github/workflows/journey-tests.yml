@@ -7,6 +7,11 @@ on:
   workflow_dispatch:
   workflow_call:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   checks:
     name: Format and Lint
@@ -27,3 +32,30 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: ./run-journey-tests
+
+  deploy:
+    name: Publish Report to GitHub Pages
+    needs: tests
+    if: always() && needs.tests.result != 'cancelled'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download Playwright report
+        uses: actions/download-artifact@v7
+        with:
+          name: playwright-report
+          path: ./playwright-report
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./playwright-report
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
