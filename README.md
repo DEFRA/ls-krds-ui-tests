@@ -27,7 +27,7 @@ docker compose run --rm --build tests
 docker compose down -v
 ```
 
-### 2. Docker dependencies + host `ls-krds-ui` and Playwright (interactive Mac debugging)
+### 2. Docker dependencies + host `ls-krds-ui` and Playwright (Local debugging)
 
 Add `STUB_APP_BASE_URL=http://localhost:3200` to your `.env` so `cdp-defra-id-stub` uses `localhost:3200` for browser redirects, then start the 5 dependencies:
 
