@@ -13,7 +13,7 @@ runs:
 
     - name: Run Playwright journey tests
       shell: bash
-      run: docker compose run --rm --no-build tests
+      run: docker compose run --rm tests
 
     - name: Tear down Docker Compose stack
       if: always()
