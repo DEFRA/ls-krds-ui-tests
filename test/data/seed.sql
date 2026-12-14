@@ -73,6 +73,15 @@ CREATE TABLE HoldingAnimalProfile (
     AnimalSpeciesCode TEXT NOT NULL
 );
 
+CREATE TABLE PartyContact (
+    PartyId TEXT NOT NULL,
+    Type TEXT NOT NULL,
+    Value TEXT NOT NULL,
+    Ordinal INTEGER NOT NULL,
+    PRIMARY KEY (PartyId, Type, Value)
+);
+CREATE INDEX ix_party_contact_type_value ON PartyContact (Type, Value);
+
 -- Seeded CPH holder: cph-holder@example.com -> 15/001/0001 (Meadow View Farm)
 INSERT INTO Holding (
     Id, Cph, FeatureName, CphType, StartDate,
@@ -109,6 +118,15 @@ INSERT INTO PartyRole (
     'party-cph-holder-1',
     'holding-15-001-0001',
     'holder'
+);
+
+INSERT INTO PartyContact (
+    PartyId, Type, Value, Ordinal
+) VALUES (
+    'party-cph-holder-1',
+    'email',
+    'cph-holder@example.com',
+    1
 );
 
 -- Seeded multi-holding CPH holder: multi-holder@example.com -> 15/002/0001 (Oakwood Farm) & 15/002/0002 (Riverbank Farm)
@@ -168,4 +186,13 @@ INSERT INTO PartyRole (
     'party-multi-holder-1',
     'holding-15-002-0002',
     'holder'
+);
+
+INSERT INTO PartyContact (
+    PartyId, Type, Value, Ordinal
+) VALUES (
+    'party-multi-holder-1',
+    'email',
+    'multi-holder@example.com',
+    1
 );
