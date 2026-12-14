@@ -24,7 +24,10 @@ cp .env.example .env
 
 ### 1. Isolated Docker Compose stack (matches GitHub Actions)
 
-`compose.yml` spins up `floci`, `mongodb`, `redis`, `cdp-defra-id-stub`, `ls-keeper-data-api`, `ls-krds-ui`, and the Playwright `tests` container on an isolated Docker bridge network:
+`compose.yml` spins up `floci`, `data-bridge-stub`, `mongodb`, `redis`, `cdp-defra-id-stub`, `ls-keeper-data-api`, `ls-krds-ui`, and the Playwright `tests` container on an isolated Docker bridge network:
+
+- **[test/data/seed.sql](test/data/seed.sql)** holds the readable SQLite test data for holdings and CPH holders.
+- **`data-bridge-stub`** ([docker/scripts/data-bridge-stub/server.mjs](docker/scripts/data-bridge-stub/server.mjs)) compiles `seed.sql` into a `.sqlite` file, uploads it to `floci` (local S3), and serves `/api/etl/staging/sqlite/latest` with the `floci` download URL so `ls-keeper-data-api` loads our deterministic test data instead of its built-in fake dataset.
 
 ```bash
 docker compose up -d --wait ls-krds-ui
@@ -34,10 +37,10 @@ docker compose down -v
 
 ### 2. Docker dependencies + host `ls-krds-ui` and Playwright (Local debugging)
 
-Add `STUB_APP_BASE_URL=http://localhost:3200` to your `.env` so `cdp-defra-id-stub` uses `localhost:3200` for browser redirects, then start the 5 dependencies:
+Add `STUB_APP_BASE_URL=http://localhost:3200` to your `.env` so `cdp-defra-id-stub` uses `localhost:3200` for browser redirects, then start the dependencies (including `data-bridge-stub` so `ls-keeper-data-api` loads `test/data/seed.sql` via `floci`):
 
 ```bash
-docker compose up -d --wait floci mongodb redis ls-keeper-data-api cdp-defra-id-stub
+docker compose up -d --wait floci data-bridge-stub mongodb redis ls-keeper-data-api cdp-defra-id-stub
 ```
 
 Run `ls-krds-ui` on your host (`npm run dev` on `http://localhost:3000`) and run Playwright locally:
