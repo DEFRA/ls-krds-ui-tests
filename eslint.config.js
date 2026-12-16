@@ -14,7 +14,14 @@ export default defineConfig([
 
   {
     ...playwright.configs['flat/recommended'],
-    files: ['test/**/*.spec.js']
+    files: ['test/**/*.spec.js'],
+    rules: {
+      ...playwright.configs['flat/recommended'].rules,
+      'playwright/expect-expect': [
+        'warn',
+        { assertFunctionNames: ['assertInvitationSent'] }
+      ]
+    }
   },
 
   {

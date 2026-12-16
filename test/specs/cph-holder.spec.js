@@ -1,24 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { test, expect } from '../fixtures/base.fixture.js'
-
-// Seeded in test/data/seed.sql -> holding 15/001/0001 (Meadow View Farm).
-const CPH_HOLDER = {
-  email: 'cph-holder@example.com',
-  firstName: 'Sam',
-  lastName: 'Holder'
-}
-
-const MULTI_HOLDING_CPH_HOLDER = {
-  email: 'multi-holder@example.com',
-  firstName: 'Pat',
-  lastName: 'Green'
-}
-
-const USER_WITHOUT_HOLDINGS = {
-  email: 'individual@example.com',
-  firstName: 'Ivy',
-  lastName: 'Individual'
-}
+import {
+  CPH_HOLDER,
+  MULTI_HOLDING_CPH_HOLDER,
+  USER_WITHOUT_HOLDINGS
+} from '../data/test-users.js'
 
 test.describe('LKPR-391: Confirm CPH Holder access at sign-in', () => {
   test('should confirm CPH holder access on first sign-in and show holdings on business overview (AC1)', async ({

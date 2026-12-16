@@ -1,6 +1,7 @@
 import { expect as baseExpect } from '@playwright/test'
 
 /** @typedef {import('@playwright/test').Locator} Locator */
+/** @typedef {import('@playwright/test').Page} Page */
 
 /**
  * Normalizes innerText whitespace for reliable key/value comparisons.
@@ -23,11 +24,16 @@ function matchesExpected(actual, expected) {
 
 /**
  * Custom Playwright matcher for asserting GOV.UK summary list (<dl>) key/value pairs.
+ * Accepts either a <dl> Locator or a Page (defaulting to main's <dl>).
  *
- * @param {Locator} summaryList
+ * @param {Locator | Page} target
  * @param {Record<string, string | RegExp>} expectedEntries
  */
-export async function toHaveSummaryListData(summaryList, expectedEntries) {
+export async function toHaveSummaryListData(target, expectedEntries) {
+  const summaryList =
+    typeof target.goto === 'function'
+      ? target.getByRole('main').locator('dl')
+      : target
   try {
     await baseExpect(async () => {
       await baseExpect(summaryList).toBeVisible()
@@ -39,7 +45,9 @@ export async function toHaveSummaryListData(summaryList, expectedEntries) {
       for (let i = 0; i < rowCount; i++) {
         const row = rows.nth(i)
         const key = normalizeText(await row.locator('dt').innerText())
-        const value = normalizeText(await row.locator('dd').innerText())
+        const value = normalizeText(
+          await row.locator('.govuk-summary-list__value').innerText()
+        )
         actualMap.set(key, value)
       }
 
