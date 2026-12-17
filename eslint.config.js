@@ -19,7 +19,15 @@ export default defineConfig([
       ...playwright.configs['flat/recommended'].rules,
       'playwright/expect-expect': [
         'warn',
-        { assertFunctionNames: ['assertInvitationSent'] }
+        {
+          assertFunctionNames: [
+            'assertInvitationSent',
+            'assertInvitationDetails',
+            'assertInvitationAccepted',
+            'assertInvitationDeclined',
+            'assertDelegatedHoldings'
+          ]
+        }
       ]
     }
   },

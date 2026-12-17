@@ -13,7 +13,25 @@ export class DelegateJourney {
   constructor(page) {
     this.page = page
     this.continueButton = page.getByRole('button', { name: 'Continue' })
+    this.activeTable = page.getByRole('table', { name: 'Active' })
     this.invitationsTable = page.getByRole('table', { name: 'Invitations' })
+  }
+
+  async openManageAccess() {
+    await this.page
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('link', { name: 'Manage access' })
+      .click()
+  }
+
+  /**
+   * @param {string} query
+   */
+  async searchPeople(query) {
+    await this.page
+      .getByRole('searchbox', { name: 'Search people' })
+      .fill(query)
+    await this.page.getByRole('button', { name: 'Search' }).click()
   }
 
   /**
@@ -23,10 +41,7 @@ export class DelegateJourney {
    * @param {{ role?: string, name: string, email: string }} details
    */
   async enterPersonDetails({ role = 'Delegate', name, email }) {
-    await this.page
-      .getByRole('main')
-      .getByRole('link', { name: 'Manage access' })
-      .click()
+    await this.openManageAccess()
     await this.page.getByRole('button', { name: 'Add a person' }).click()
 
     await this.page.getByRole('radio', { name: role }).check()
@@ -167,5 +182,104 @@ export class DelegateJourney {
     await this.page
       .getByRole('link', { name: 'Go back to people with access' })
       .click()
+  }
+
+  /**
+   * Asserts the recipient invitation page shows the expected delegation details.
+   *
+   * @param {{
+   *   delegateName: string,
+   *   inviterName: string,
+   *   businessName: string,
+   *   holdings: Array<{ label: string }>
+   * }} details
+   */
+  async assertInvitationDetails({
+    delegateName,
+    inviterName,
+    businessName,
+    holdings
+  }) {
+    await expect(
+      this.page.getByText(`Invitation for ${delegateName}`)
+    ).toBeVisible()
+    await expect(
+      this.page.getByRole('heading', {
+        name: `${inviterName} has invited you to help with ${businessName}`
+      })
+    ).toBeVisible()
+    await expect(this.page).toHaveSummaryListData({
+      Business: businessName,
+      Role: 'Delegate',
+      Holdings: holdings.map((h) => h.label).join(' '),
+      'Invited by': inviterName,
+      Expires: /^\d{1,2} [A-Z][a-z]+ \d{4}$/
+    })
+  }
+
+  async acceptInvitation() {
+    await this.page.getByRole('button', { name: 'Accept invitation' }).click()
+  }
+
+  async declineInvitation() {
+    await this.page.getByRole('button', { name: 'Decline invitation' }).click()
+  }
+
+  /**
+   * @param {{ businessName: string }} details
+   */
+  async assertInvitationAccepted({ businessName }) {
+    await expect(
+      this.page.getByRole('heading', { name: 'Invitation accepted' })
+    ).toBeVisible()
+    await expect(this.page.getByRole('main')).toContainText(
+      `You are now a Delegate for ${businessName} on the holdings offered in this invitation.`
+    )
+    await expect(
+      this.page.getByRole('link', { name: 'View your delegated holdings' })
+    ).toBeVisible()
+  }
+
+  async viewDelegatedHoldings() {
+    await this.page
+      .getByRole('link', { name: 'View your delegated holdings' })
+      .click()
+  }
+
+  /**
+   * @param {{ businessName: string, holdings: Array<{ label: string }> }} details
+   */
+  async assertDelegatedHoldings({ businessName, holdings }) {
+    const main = this.page.getByRole('main')
+
+    await expect(
+      this.page.getByRole('heading', { name: 'Your delegated holdings' })
+    ).toBeVisible()
+    await expect(
+      this.page.getByRole('heading', { name: businessName })
+    ).toBeVisible()
+    await expect(main).toContainText('Your role: Delegate')
+
+    for (const { label } of holdings) {
+      await expect(main).toContainText(label)
+    }
+  }
+
+  /**
+   * @param {{ inviterName: string, businessName: string }} details
+   */
+  async assertInvitationDeclined({ inviterName, businessName }) {
+    await expect(
+      this.page.getByRole('heading', { name: 'Invitation declined' })
+    ).toBeVisible()
+    await expect(this.page.getByRole('main')).toContainText(
+      `You declined the invitation from ${inviterName} to help with ${businessName}. No delegated access has been created.`
+    )
+    await expect(
+      this.page.getByRole('button', { name: 'Accept invitation' })
+    ).toHaveCount(0)
+    await expect(
+      this.page.getByRole('button', { name: 'Decline invitation' })
+    ).toHaveCount(0)
   }
 }
