@@ -37,6 +37,18 @@ export class AuthJourney {
   }
 
   /**
+   * Registers the user in cdp-defra-id-stub, opens a protected path directly
+   * (e.g. an invitation email link), and completes the stub OIDC sign-in.
+   * @param {string} path
+   * @param {{ userId?: string, email: string, firstName: string, lastName: string, relationships?: object[] }} user
+   */
+  async signInVia(path, user) {
+    await registerStubUser(user)
+    await this.page.goto(path)
+    await this.completeStubSignIn(user.email)
+  }
+
+  /**
    * Signs out of ls-krds-ui via the header link and confirmation page.
    */
   async signOut() {

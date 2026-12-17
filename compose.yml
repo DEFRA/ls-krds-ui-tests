@@ -131,3 +131,4 @@ services:
     environment:
       KRDS_UI_BASE_URL: http://ls-krds-ui:3000
       STUB_BASE_URL: http://cdp-defra-id-stub:3200/cdp-defra-id-stub
+      KRDS_BASE_URL: http://ls-keeper-data-api:5555
