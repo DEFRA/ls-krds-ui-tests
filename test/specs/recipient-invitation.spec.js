@@ -221,6 +221,70 @@ test.describe('Recipient invitation', () => {
         ]
       })
     })
+
+    test('active delegate cannot access Manage access', async ({
+      page,
+      authJourney,
+      delegateJourney,
+      krdsApi
+    }) => {
+      const delegate = uniqueDelegate('Nadia', 'Bhat')
+
+      const { invitationPath } = await krdsApi.createDelegateInvitation({
+        inviter: CPH_HOLDER,
+        delegate: {
+          name: `${delegate.firstName} ${delegate.lastName}`,
+          email: delegate.email
+        }
+      })
+
+      await authJourney.signInVia(invitationPath, delegate)
+      await delegateJourney.acceptInvitation()
+
+      const response = await page.goto('/people')
+      expect(response.status()).toBe(403)
+      await expect(
+        page.getByRole('heading', {
+          name: 'You do not have permission to do this'
+        })
+      ).toBeVisible()
+    })
+
+    test('accepting one invitation and declining another only shows the accepted business on delegated holdings', async ({
+      page,
+      authJourney,
+      delegateJourney,
+      krdsApi
+    }) => {
+      const delegate = uniqueDelegate('Priya', 'Nair')
+      const delegateName = `${delegate.firstName} ${delegate.lastName}`
+
+      const { invitationPath: acceptPath } =
+        await krdsApi.createDelegateInvitation({
+          inviter: CPH_HOLDER,
+          delegate: { name: delegateName, email: delegate.email }
+        })
+      const { invitationPath: declinePath } =
+        await krdsApi.createDelegateInvitation({
+          inviter: MULTI_HOLDING_CPH_HOLDER,
+          delegate: { name: delegateName, email: delegate.email }
+        })
+
+      await authJourney.signInVia(acceptPath, delegate)
+      await delegateJourney.acceptInvitation()
+
+      await page.goto(declinePath)
+      await delegateJourney.declineInvitation()
+
+      await page.goto('/my-holdings')
+      await delegateJourney.assertDelegatedHoldings({
+        businessName: CPH_HOLDER.businessName,
+        holdings: CPH_HOLDER.holdings
+      })
+      await expect(page.getByRole('main')).not.toContainText(
+        MULTI_HOLDING_CPH_HOLDER.businessName
+      )
+    })
   })
 
   test.describe('Declining', () => {
@@ -258,6 +322,37 @@ test.describe('Recipient invitation', () => {
       await authJourney.signOut()
       await authJourney.signInAs(delegate)
       await expect(accessJourney.noAccessHeading).toBeVisible()
+    })
+
+    test('CPH holder can re-invite a person after they declined', async ({
+      authJourney,
+      delegateJourney,
+      krdsApi
+    }) => {
+      const delegate = uniqueDelegate('Liam', 'Grant')
+      const name = `${delegate.firstName} ${delegate.lastName}`
+
+      const { invitationPath } = await krdsApi.createDelegateInvitation({
+        inviter: CPH_HOLDER,
+        delegate: { name, email: delegate.email }
+      })
+
+      await authJourney.signInVia(invitationPath, delegate)
+      await delegateJourney.declineInvitation()
+      await authJourney.signOut()
+
+      await authJourney.signInAs(CPH_HOLDER)
+      await delegateJourney.addPerson({
+        name,
+        email: delegate.email,
+        holdings: CPH_HOLDER.holdings
+      })
+      await delegateJourney.assertInvitationSent({
+        name,
+        email: delegate.email,
+        businessName: CPH_HOLDER.businessName,
+        holdings: CPH_HOLDER.holdings
+      })
     })
 
     // LKPR-426 AC3: ls-keeper-data-api GET /api/v2/delegations/people currently omits declined delegations
