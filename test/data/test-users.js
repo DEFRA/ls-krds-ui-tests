@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 // Mirrors the seeded CPH holders and holdings in test/data/seed.sql.
 
 export const CPH_HOLDER = {
@@ -34,8 +36,37 @@ export const MULTI_HOLDING_CPH_HOLDER = {
   ]
 }
 
+export const CPH_HOLDER_WITHOUT_DELEGATES = {
+  email: 'no-delegates-holder@example.com',
+  firstName: 'Alex',
+  lastName: 'Turner',
+  businessName: 'Green Valley Farms Ltd',
+  holdings: [
+    {
+      cphNumber: '15/003/0001',
+      name: 'Green Valley Farm',
+      label: 'Green Valley Farm (15/003/0001)'
+    }
+  ]
+}
+
 export const USER_WITHOUT_HOLDINGS = {
   email: 'individual@example.com',
   firstName: 'Ivy',
   lastName: 'Individual'
+}
+
+/**
+ * Builds a unique delegate test user for a single test run.
+ *
+ * @param {string} firstName
+ * @param {string} lastName
+ */
+export function uniqueDelegate(firstName, lastName) {
+  return {
+    userId: randomUUID(),
+    firstName,
+    lastName,
+    email: `${firstName.toLowerCase()}-${randomUUID().slice(0, 8)}@example.com`
+  }
 }

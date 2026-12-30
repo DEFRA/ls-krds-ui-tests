@@ -35,6 +35,14 @@ export class DelegateJourney {
   }
 
   /**
+   * @param {string} cphNumber
+   */
+  async filterByHolding(cphNumber) {
+    await this.page.getByLabel('Show people on').selectOption(cphNumber)
+    await this.page.getByRole('button', { name: 'Show' }).click()
+  }
+
+  /**
    * Navigates from Business overview -> Manage access -> Add a person,
    * selects the role, and submits the person's name and email.
    *

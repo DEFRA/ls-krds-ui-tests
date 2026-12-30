@@ -1,19 +1,10 @@
-import { randomUUID } from 'node:crypto'
 import { test, expect } from '../fixtures/base.fixture.js'
 import {
   CPH_HOLDER,
   MULTI_HOLDING_CPH_HOLDER,
-  USER_WITHOUT_HOLDINGS
+  USER_WITHOUT_HOLDINGS,
+  uniqueDelegate
 } from '../data/test-users.js'
-
-function uniqueDelegate(firstName, lastName) {
-  return {
-    userId: randomUUID(),
-    firstName,
-    lastName,
-    email: `${firstName.toLowerCase()}-${randomUUID().slice(0, 8)}@example.com`
-  }
-}
 
 test.describe('Recipient invitation', () => {
   test.describe('Viewing', () => {

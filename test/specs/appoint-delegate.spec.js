@@ -1,14 +1,9 @@
-import { randomUUID } from 'node:crypto'
 import { test, expect } from '../fixtures/base.fixture.js'
-import { CPH_HOLDER, MULTI_HOLDING_CPH_HOLDER } from '../data/test-users.js'
-
-function uniqueDelegate(firstName, lastName) {
-  return {
-    firstName,
-    lastName,
-    email: `${firstName.toLowerCase()}-${randomUUID().slice(0, 8)}@example.com`
-  }
-}
+import {
+  CPH_HOLDER,
+  MULTI_HOLDING_CPH_HOLDER,
+  uniqueDelegate
+} from '../data/test-users.js'
 
 test.describe('LKPR-394: Appoint a Delegate', () => {
   test('single-holding CPH holder invites a delegate to manage their holding (AC1)', async ({

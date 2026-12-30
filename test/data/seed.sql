@@ -196,3 +196,51 @@ INSERT INTO PartyContact (
     'multi-holder@example.com',
     1
 );
+
+-- Seeded CPH holder for LKPR-436 People with access tests: no-delegates-holder@example.com -> 15/003/0001 (Green Valley Farm)
+INSERT INTO Holding (
+    Id, Cph, FeatureName, CphType, StartDate,
+    PaonDescription, Street, Town, Locality, Postcode, UkInternalCode
+) VALUES (
+    'holding-15-003-0001',
+    '15/003/0001',
+    'Green Valley Farm',
+    'permanent',
+    1609459200,
+    'Green Valley',
+    'Station Road',
+    'CHELMSFORD',
+    'Great Baddow',
+    'CM2 7AA',
+    'England'
+);
+
+INSERT INTO Party (
+    Id, SourcePartyId, PersonTitle, GivenName, FamilyName, OrganisationName, Email
+) VALUES (
+    'party-no-delegates-holder-1',
+    'C150030001',
+    'Mr',
+    'Alex',
+    'Turner',
+    'Green Valley Farms Ltd',
+    'no-delegates-holder@example.com'
+);
+
+INSERT INTO PartyRole (
+    Id, PartyId, HoldingId, Role
+) VALUES (
+    'pr-no-delegates-holder-1',
+    'party-no-delegates-holder-1',
+    'holding-15-003-0001',
+    'holder'
+);
+
+INSERT INTO PartyContact (
+    PartyId, Type, Value, Ordinal
+) VALUES (
+    'party-no-delegates-holder-1',
+    'email',
+    'no-delegates-holder@example.com',
+    1
+);
